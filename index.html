@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Result Score</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4ff;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        body.dark {
+            background: #121212;
+            color: white;
+        }
+
+        h1 { margin-top: 20px; }
+        .name { opacity: 0.8; }
+
+        .card {
+            background: white;
+            width: 90%;
+            max-width: 360px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+
+        body.dark .card {
+            background: #1e1e1e;
+        }
+
+        input, button {
+            width: 90%;
+            padding: 10px;
+            margin: 6px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #4a6cf7;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .edit { background: #28a745; }
+        .delete { background: #dc3545; }
+        .darkbtn { background: black; }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #f1f1f1;
+            margin: 6px 0;
+            padding: 8px;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        body.dark li {
+            background: #333;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>📘 Result Score</h1>
+<p class="name">By Parth Patel</p>
+
+<button class="darkbtn" onclick="toggleDark()">🌙 Dark Mode</button>
+
+<div class="card">
+    <input type="number" id="semester" placeholder="Semester">
+    <input type="number" step="0.01" id="sgpa" placeholder="SGPA">
+    <input type="number" step="0.01" id="cgpa" placeholder="CGPA">
+    <button onclick="addOrUpdate()">Add / Update</button>
+
+    <h3>Stored Results</h3>
+    <ul id="list"></ul>
+</div>
+
+<script>
+    let results = JSON.parse(localStorage.getItem("results")) || [];
+    let editIndex = -1;
+
+    function addOrUpdate() {
+        let sem = semester.value;
+        let sgpaVal = sgpa.value;
+        let cgpaVal = cgpa.value;
+
+        if (!sem || !sgpaVal || !cgpaVal) {
+            alert("Enter Semester, SGPA and CGPA");
+            return;
+        }
+
+        if (editIndex === -1) {
+            results.push({ sem, sgpa: sgpaVal, cgpa: cgpaVal });
+        } else {
+            results[editIndex] = { sem, sgpa: sgpaVal, cgpa: cgpaVal };
+            editIndex = -1;
+        }
+
+        localStorage.setItem("results", JSON.stringify(results));
+        clearInputs();
+        showResults();
+    }
+
+    function showResults() {
+        list.innerHTML = "";
+        results.forEach((r, i) => {
+            list.innerHTML += `
+                <li>
+                    <b>Semester ${r.sem}<b><br>
+                    SGPA: ${r.sgpa}<br>
+                    CGPA: ${r.cgpa}<br>
+                    <button class="edit" onclick="editResult(${i})">Edit</button>
+                    <button class="delete" onclick="deleteResult(${i})">Delete</button>
+                </li>
+            `;
+        });
+    }
+
+    function editResult(i) {
+        semester.value = results[i].sem;
+        sgpa.value = results[i].sgpa;
+        cgpa.value = results[i].cgpa;
+        editIndex = i;
+    }
+
+    function deleteResult(i) {
+        results.splice(i, 1);
+        localStorage.setItem("results", JSON.stringify(results));
+        showResults();
+    }
+
+    function clearInputs() {
+        semester.value = "";
+        sgpa.value = "";
+        cgpa.value = "";
+    }
+
+    function toggleDark() {
+        document.body.classList.toggle("dark");
+    }
+
+    showResults();
+</script>
+
+</body>
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc } 
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "resultscore-d1d3e.firebaseapp.com",
+      projectId: "resultscore-d1d3e",
+    };
+    
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    
+    window.addTest = async function () {
+      await addDoc(collection(db, "Store-Result"), {
+        semester: "1",
+        sgpa: "8.5",
+        cgpa: "8.3"
+      });
+      alert("Data sent to Firestore");
+    };
+    </script>
+        
+</html>
